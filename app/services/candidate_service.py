@@ -96,13 +96,13 @@ class CandidateFilters:
 def _like(value: str) -> str:
     """Build a LIKE pattern, escaping % and _ so user input is treated as plain text."""
     escaped = value.strip().replace("\\", "\\\\")
-    for wildcard in ("%", "_", "["):  # "[" is also a wildcard in SQL Server
+    for wildcard in ("%", "_"):
         escaped = escaped.replace(wildcard, "\\" + wildcard)
     return f"%{escaped}%"
 
 
 def _nulls_last(column):
-    """Sort NULLs after real values. Works on SQL Server, which has no NULLS LAST."""
+    """Sort NULLs after real values (a portable way to write NULLS LAST)."""
     return case((column.is_(None), 1), else_=0)
 
 

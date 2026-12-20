@@ -27,6 +27,6 @@ Write-Host "Using $($found.Version)"
 
 if (-not (Test-Path .env)) {
     Copy-Item .env.example .env
-    Write-Host "Created .env - edit DATABASE_URL to point at your SQL Server instance."
+    Write-Host "Created .env - edit DATABASE_URL if your PostgreSQL password is not 'postgres'."
 }
-Write-Host "Done. Next: create the resume_db database in SQL Server, run 'alembic upgrade head', then 'uvicorn app.main:app --reload'."
+Write-Host "Done. Next: start PostgreSQL (see RUN_LOCALLY.md), run 'alembic upgrade head', then 'uvicorn app.main:app --reload'."

@@ -74,7 +74,7 @@ def test_parse_saves_candidate_to_database(client, db_session):
 
 
 def test_several_candidates_without_email_can_be_saved(db_session):
-    """SQL Server treats NULLs as equal in plain unique constraints; ours must allow many."""
+    """Candidates without an email must not collide with each other on the unique email column."""
     db_session.add_all([Candidate(full_name="A"), Candidate(full_name="B"), Candidate(full_name="C")])
     db_session.commit()
     assert db_session.scalar(select(func.count()).select_from(Candidate)) == 3

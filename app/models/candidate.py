@@ -1,7 +1,7 @@
 """Candidate, Education and WorkExperience tables."""
 from datetime import date
 
-from sqlalchemy import Date, Float, ForeignKey, Index, Integer, String, Text, text
+from sqlalchemy import Date, Float, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -12,7 +12,7 @@ class Candidate(Base):
 
     candidate_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     full_name: Mapped[str | None] = mapped_column(String(150))
-    email: Mapped[str | None] = mapped_column(String(254))  # dedupe key, see unique index below
+    email: Mapped[str | None] = mapped_column(String(254), unique=True)  # dedupe key
     phone_number: Mapped[str | None] = mapped_column(String(30))
     location: Mapped[str | None] = mapped_column(String(150))
     total_experience: Mapped[float | None] = mapped_column(Float)  # in years
@@ -33,10 +33,6 @@ class Candidate(Base):
     )
 
     __table_args__ = (
-        # SQL Server allows only ONE NULL in a normal unique constraint, so email is unique
-        # only where it is present. Candidates without an email can still be saved.
-        Index("uq_candidates_email", "email", unique=True,
-              mssql_where=text("email IS NOT NULL"), sqlite_where=text("email IS NOT NULL")),
         Index("ix_candidates_location", "location"),
         Index("ix_candidates_total_experience", "total_experience"),
         Index("ix_candidates_current_company", "current_company"),
