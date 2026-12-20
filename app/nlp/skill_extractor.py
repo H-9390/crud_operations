@@ -1,7 +1,27 @@
 """Keyword-based technical skill extraction."""
 import re
+from functools import lru_cache
 
 from app.nlp.patterns import SKILL_ALIASES
+
+
+_ALIAS_TO_CANONICAL: dict[str, str] = {}
+for _canonical, _names in SKILL_ALIASES.items():
+    _ALIAS_TO_CANONICAL[_canonical.lower()] = _canonical
+    for _name in _names:
+        _ALIAS_TO_CANONICAL.setdefault(_name.lower(), _canonical)
+
+
+def canonical_skill(name: str) -> str:
+    """Map a user-typed skill ("dotnet", "c sharp", "k8s") to its stored name (".NET", "C#")."""
+    cleaned = name.strip()
+    return _ALIAS_TO_CANONICAL.get(cleaned.lower(), cleaned)
+
+
+@lru_cache
+def get_skill_extractor() -> "SkillExtractor":
+    """Shared instance so the regular expressions are compiled only once."""
+    return SkillExtractor()
 
 
 class SkillExtractor:

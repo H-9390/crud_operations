@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import resumes
+from app.routers import candidates, resumes
 from app.utils.errors import AppError
 from app.utils.logging_config import setup_logging
 
@@ -22,6 +22,7 @@ app = FastAPI(
     ),
 )
 app.include_router(resumes.router)
+app.include_router(candidates.router)
 
 
 @app.exception_handler(AppError)
