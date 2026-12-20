@@ -4,7 +4,7 @@ import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
@@ -95,8 +95,15 @@ class CandidateFilters:
 
 def _like(value: str) -> str:
     """Build a LIKE pattern, escaping % and _ so user input is treated as plain text."""
-    escaped = value.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    escaped = value.strip().replace("\\", "\\\\")
+    for wildcard in ("%", "_", "["):  # "[" is also a wildcard in SQL Server
+        escaped = escaped.replace(wildcard, "\\" + wildcard)
     return f"%{escaped}%"
+
+
+def _nulls_last(column):
+    """Sort NULLs after real values. Works on SQL Server, which has no NULLS LAST."""
+    return case((column.is_(None), 1), else_=0)
 
 
 def _contains(column, value: str):
@@ -181,9 +188,11 @@ def search_candidates(
     if sort_by == "skill_match" and matched is not None:
         order = [direction(matched), Candidate.candidate_id.asc()]
     elif sort_by == "experience":
-        order = [direction(Candidate.total_experience).nulls_last(), Candidate.candidate_id.asc()]
+        order = [_nulls_last(Candidate.total_experience), direction(Candidate.total_experience),
+                 Candidate.candidate_id.asc()]
     elif sort_by == "name":
-        order = [direction(func.lower(Candidate.full_name)).nulls_last(), Candidate.candidate_id.asc()]
+        name = func.lower(Candidate.full_name)
+        order = [_nulls_last(name), direction(name), Candidate.candidate_id.asc()]
     else:
         order = [direction(Candidate.candidate_id)]
 

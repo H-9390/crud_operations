@@ -42,6 +42,11 @@ def test_location(rahul, priya):
     assert priya.location.startswith("London")
 
 
+def test_location_does_not_run_onto_next_line(parser):
+    text = "Rahul Sharma\nrahul@example.com\nHyderabad, Telangana\nSUMMARY\nEngineer"
+    assert parser.entities.extract_location(text) == "Hyderabad, Telangana"
+
+
 def test_skills(rahul, priya):
     for skill in ["C#", ".NET", "Angular", "SQL Server", "Azure", "Docker", "TypeScript"]:
         assert skill in rahul.skills

@@ -8,7 +8,8 @@ from app.database import Base
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    """Current UTC time without tzinfo (SQL Server DATETIME has no time zone)."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class Resume(Base):
@@ -22,7 +23,7 @@ class Resume(Base):
     file_name: Mapped[str] = mapped_column(String(255))  # original name, display only
     file_path: Mapped[str] = mapped_column(String(500))  # random name on disk
     file_hash: Mapped[str] = mapped_column(String(64), unique=True)  # SHA-256, blocks duplicates
-    uploaded_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    uploaded_date: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)  # stored as UTC
     parsing_status: Mapped[str] = mapped_column(String(20), default="uploaded", index=True)
     extraction_confidence: Mapped[float | None] = mapped_column(Float)
 

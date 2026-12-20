@@ -11,7 +11,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "AI Resume Parsing & Screening System"
-    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/resume_db"
+    # SQL Server with Windows authentication. See .env.example for other options.
+    database_url: str = (
+        "mssql+pyodbc://@localhost/resume_db"
+        "?driver=ODBC+Driver+18+for+SQL+Server&trusted_connection=yes&TrustServerCertificate=yes"
+    )
     storage_dir: Path = Path("storage/resumes")
     max_upload_mb: int = 5
     db_pool_size: int = 5

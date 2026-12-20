@@ -73,6 +73,22 @@ def test_parse_saves_candidate_to_database(client, db_session):
     assert resume.parsing_status == "parsed" and resume.extraction_confidence > 0.8
 
 
+def test_several_candidates_without_email_can_be_saved(db_session):
+    """SQL Server treats NULLs as equal in plain unique constraints; ours must allow many."""
+    db_session.add_all([Candidate(full_name="A"), Candidate(full_name="B"), Candidate(full_name="C")])
+    db_session.commit()
+    assert db_session.scalar(select(func.count()).select_from(Candidate)) == 3
+
+
+def test_duplicate_email_is_rejected(db_session):
+    import pytest
+    from sqlalchemy.exc import IntegrityError
+    db_session.add_all([Candidate(email="x@y.com"), Candidate(email="x@y.com")])
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+    db_session.rollback()
+
+
 def test_same_person_second_resume_updates_candidate(client, db_session):
     first = upload(client, "a.pdf", make_pdf(RAHUL_RESUME)).json()["resume_id"]
     second = upload(client, "b.docx", make_docx(RAHUL_RESUME), DOCX).json()["resume_id"]

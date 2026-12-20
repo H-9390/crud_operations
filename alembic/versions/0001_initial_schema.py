@@ -18,12 +18,17 @@ def upgrade() -> None:
         "candidates",
         sa.Column("candidate_id", sa.Integer(), primary_key=True),
         sa.Column("full_name", sa.String(150)),
-        sa.Column("email", sa.String(254), unique=True),
+        sa.Column("email", sa.String(254)),
         sa.Column("phone_number", sa.String(30)),
         sa.Column("location", sa.String(150)),
         sa.Column("total_experience", sa.Float()),
         sa.Column("current_company", sa.String(150)),
         sa.Column("current_designation", sa.String(150)),
+    )
+    # Unique only where email is present: SQL Server allows a single NULL in a plain unique constraint.
+    op.create_index(
+        "uq_candidates_email", "candidates", ["email"], unique=True,
+        mssql_where=sa.text("email IS NOT NULL"), sqlite_where=sa.text("email IS NOT NULL"),
     )
     op.create_index("ix_candidates_location", "candidates", ["location"])
     op.create_index("ix_candidates_total_experience", "candidates", ["total_experience"])
@@ -72,7 +77,7 @@ def upgrade() -> None:
         sa.Column("file_name", sa.String(255), nullable=False),
         sa.Column("file_path", sa.String(500), nullable=False),
         sa.Column("file_hash", sa.String(64), nullable=False, unique=True),
-        sa.Column("uploaded_date", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("uploaded_date", sa.DateTime(), nullable=False),
         sa.Column("parsing_status", sa.String(20), nullable=False),
         sa.Column("extraction_confidence", sa.Float()),
     )

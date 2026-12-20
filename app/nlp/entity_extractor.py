@@ -107,7 +107,8 @@ class EntityExtractor:
         doc = self.nlp(head)
         for ent in doc.ents:
             if ent.label_ == "CITY":
-                after = re.match(r",\s*([A-Z][A-Za-z]+(?:\s[A-Z][A-Za-z]+)?)", head[ent.end_char:])
+                # [ \t] (not \s) so the match cannot continue onto the next line
+                after = re.match(r",[ \t]*([A-Z][A-Za-z]+(?:[ \t][A-Z][A-Za-z]+)?)", head[ent.end_char:])
                 return f"{ent.text.title()}, {after.group(1)}" if after else ent.text.title()
         for ent in doc.ents:
             if ent.label_ == "GPE":
