@@ -1,6 +1,6 @@
 # AI Resume Parsing & Candidate Screening System
 
-FastAPI + spaCy + SQLAlchemy + SQL Server. Upload a PDF/DOCX resume, extract structured candidate
+FastAPI + spaCy + SQLAlchemy + PostgreSQL. Upload a PDF/DOCX resume, extract structured candidate
 data with NLP, search candidates, and score them against a job description.
 
 > Scores and extracted data are an **automated screening aid, not a hiring decision**.
@@ -11,13 +11,13 @@ data with NLP, search candidates, and score them against a job description.
 |--------|-------------|
 | Resume upload | `POST /api/resumes/upload` |
 | AI resume parsing | `POST /api/resumes/parse` |
-| SQL Server schema + Alembic | `alembic upgrade head` |
+| PostgreSQL schema + Alembic | `alembic upgrade head` |
 | Candidate list / search / profile / delete | `GET /api/candidates`, `GET /api/candidates/search`, `GET /api/candidates/{id}`, `DELETE /api/candidates/{id}` |
 | Job matching | `POST /api/candidates/match` |
 
 ## 1. Setup on a new machine (Windows PowerShell)
 
-Needs: Python 3.11 to 3.13 (3.12 recommended; spaCy has no wheels for newer versions yet), Git, SQL Server (Express/Developer/LocalDB instance) and the **ODBC Driver 18 (or 17) for SQL Server**.
+Needs: Python 3.11 to 3.13 (3.12 recommended), Git, and PostgreSQL 16 (or Docker). **Step-by-step guide: [RUN_LOCALLY.md](RUN_LOCALLY.md).**
 
 ```powershell
 git clone https://github.com/H-9390/crud_operations.git
@@ -36,15 +36,9 @@ Copy-Item .env.example .env
 
 If PowerShell blocks scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-### Database (SQL Server)
+### Database (PostgreSQL)
 
-1. Create an empty database, for example in SSMS or with
-   `sqlcmd -S localhost\YOUR_INSTANCE -E -Q "CREATE DATABASE resume_db"`.
-2. Edit `DATABASE_URL` in `.env` (created by `setup.ps1`). `.env.example` has three ready-made options:
-   Windows login on the default instance, a named instance such as `localhost\SQLEXPRESS`, or a SQL login.
-   To find your instance name, run `Get-Service MSSQL*`: `MSSQL$NAME` means instance `NAME`, and
-   `MSSQLSERVER` is the default instance (use plain `localhost`).
-3. Create the tables:
+Use `docker compose up -d` (creates `resume_db` with user and password `postgres`), or create the database in your own PostgreSQL with `CREATE DATABASE resume_db;` and put your password in `DATABASE_URL` in `.env`. Then create the tables:
 
 ```powershell
 .\.venv\Scripts\alembic upgrade head
@@ -138,7 +132,7 @@ All errors are JSON: `{"detail": "..."}`.
 .\.venv\Scripts\pytest -v
 ```
 
-58 tests. They use an in-memory SQLite database and a temp folder, so SQL Server is not needed. A few tests compile the SQL for the SQL Server dialect to check it is valid there.
+54 tests. They use an in-memory SQLite database and a temp folder, so PostgreSQL is not needed.
 Sample PDFs and DOCX files are generated from realistic resume text in `app/tests/samples.py`.
 
 ## 6. Project layout

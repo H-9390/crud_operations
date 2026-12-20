@@ -1,4 +1,4 @@
-"""Database engine, session factory and the get_db dependency (SQL Server via pyodbc)."""
+"""Database engine, session factory and the get_db dependency (PostgreSQL via psycopg)."""
 from collections.abc import Generator
 from functools import lru_cache
 
@@ -18,7 +18,7 @@ def get_engine() -> Engine:
     """Create the engine (and its connection pool) on first use, then reuse it.
 
     It is created lazily so that importing the app, or running the tests with SQLite,
-    does not need the SQL Server driver or a running database.
+    does not need a running database.
     """
     settings = get_settings()
     kwargs: dict = {"pool_pre_ping": True}
